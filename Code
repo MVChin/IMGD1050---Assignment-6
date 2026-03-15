@@ -1,0 +1,146 @@
+//set grid size
+let cols = 40
+let rows = 40;
+let cellSize = 10; // pixels
+
+let grid;
+let nextGrid;
+let useOriginal = true;
+
+function setup() {
+  createCanvas(cols * cellSize, rows * cellSize);
+  frameRate(5); // slow enough to see changes
+  grid = make2DArray(cols, rows);//Actually draw the grid
+  nextGrid = make2DArray(cols, rows);//Draw the grid for the next state
+
+  // Initalize the starting state 
+  for (let x = 0; x < cols; x++) {
+    for (let y = 0; y < rows; y++) {
+      grid[x][y] = floor(random(2)); // 0 or 1
+    }
+  }
+}
+
+function draw() {
+  background(220);
+
+ 
+  for (let x = 0; x < cols; x++) {
+    for (let y = 0; y < rows; y++) {
+       // Draw current grid
+  const neighbors = countNeighbors(grid, x, y);
+      if (grid[x][y] === 1  && useOriginal) {
+        fill(0);
+      } else if (grid[x][y] === 1  && !useOriginal && neighbors ===2){
+        fill("yellow");
+      }
+      else if (grid[x][y] === 1  && !useOriginal && neighbors ===3){
+        fill("red");
+      }
+      else if (grid[x][y] === 1  && !useOriginal ){
+        fill("blue");
+      }
+      else {
+        fill(255);
+      }
+      stroke(200);
+      rect(x * cellSize, y * cellSize, cellSize, cellSize);
+    }
+  }
+
+  // Compute next generation
+  for (let x = 0; x < cols; x++) {
+    for (let y = 0; y < rows; y++) {
+      const state = grid[x][y];
+      const neighbors = countNeighbors(grid, x, y);
+
+      
+      if (useOriginal==true){ 
+        // Game of Life rules
+      if (state === 0 && neighbors === 3) {
+        nextGrid[x][y] = 1; // birth
+      } else if (state === 1 && (neighbors < 2 || neighbors > 3)) {
+        nextGrid[x][y] = 0; // death
+      } else {
+        nextGrid[x][y] = state; // stays the same
+      }
+    }
+      else //use variation
+    {console.log ("using variation")
+     if (state === 0 && neighbors === 2)
+       {
+         nextGrid[x][y] == 1 //birth
+       }
+    else if (state === 0 && neighbors === 3) {
+      
+        nextGrid[x][y] = 1; // birth
+    
+      } else if (state === 1 && (neighbors < 2 || neighbors > 3)) {
+      
+        nextGrid[x][y] = 0; // death
+      } else {
+        
+        nextGrid[x][y] = state; // stays the same
+        
+      }
+    
+    }
+      
+  }
+    
+}
+  
+  // Swap grids
+  let temp = grid;
+  grid = nextGrid;
+  nextGrid = temp;
+}
+
+function make2DArray(cols, rows) {
+  let arr = new Array(cols);
+  for (let i = 0; i < cols; i++) {
+    arr[i] = new Array(rows).fill(0);
+  }
+  return arr;
+}
+
+function countNeighbors(grid, x, y) {
+  let sum = 0;
+  if (useOriginal){
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      // skip self
+      if (i === 0 && j === 0) continue;
+
+      let col = x + i;
+      let row = y + j;
+
+      // ignore neighbors outside the grid (no wrap)
+      if (col >= 0 && col < cols && row >= 0 && row < rows) {
+        sum += grid[col][row];
+      }
+    }
+  }
+  }
+  else {
+  //do not count the corners as neighbors
+    for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      // skip self and corners
+      if (i === 0 && j === 0) continue;
+      if (i ===-1 && j === -1) continue
+      if (i ===-1 && j === 1) continue
+if (i ===1 && j === 1) continue
+if (i ===1 && j === -1) continue
+      let col = x + i;
+      let row = y + j;
+
+      // ignore neighbors outside the grid (no wrap)
+      if (col >= 0 && col < cols && row >= 0 && row < rows) {
+        sum += grid[col][row];
+      }
+    }
+  }
+  }
+  return sum;
+}
